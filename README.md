@@ -63,6 +63,10 @@ python greeting.py --not-an-arg
 #                ^^^^^^^^^^^^
 # greeting: error: unknown argument: --not-an-arg
 ```
+
+Clipy exits with status `2` for invalid arguments and `0` for help.
+Your command can use status `1` for application errors.
+
 **Supported Python versions**: 3.9 and above.
 
 For more complex examples, like [automatic casting](./examples/typed_cli.py),[ nested commands](./examples/deep_nested_cli.py), [variable number of arguments](./examples/typed_cli.py#L70), and more, check the [examples](./examples/) folder.

@@ -334,7 +334,7 @@ class Command:
                 print(6 * " " + underline)
 
         print(f"{self.name}: error: {error.message}")
-        sys.exit(1)
+        sys.exit(2)
 
     def _handle_reserved_keyword_error(self, name: str) -> None:
         if name in self.RESERVED_KEYWORDS:

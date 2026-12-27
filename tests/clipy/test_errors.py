@@ -34,7 +34,7 @@ def test_unknown_argument_raises(capsys):
         with pytest.raises(SystemExit) as exc_info:
             func()  # pylint: disable=no-value-for-parameter
 
-    assert exc_info.value.code == 1
+    assert exc_info.value.code == 2
     output = capsys.readouterr().out
     assert "usage:" in output
     assert "command:" in output
@@ -58,7 +58,7 @@ def test_missing_required_argument_raises(capsys):
         with pytest.raises(SystemExit) as exc_info:
             func()  # pylint: disable=no-value-for-parameter
 
-    assert exc_info.value.code == 1
+    assert exc_info.value.code == 2
 
     output = capsys.readouterr().out
     assert "usage:" in output
@@ -81,7 +81,7 @@ def test_too_many_positional_arguments_raises(capsys):
         with pytest.raises(SystemExit) as exc_info:
             func()  # pylint: disable=no-value-for-parameter
 
-    assert exc_info.value.code == 1
+    assert exc_info.value.code == 2
 
     output = capsys.readouterr().out
     assert "usage:" in output
@@ -101,7 +101,7 @@ def test_unexpected_positional_for_no_args_command_raises(capsys):
         with pytest.raises(SystemExit) as exc_info:
             func()
 
-    assert exc_info.value.code == 1
+    assert exc_info.value.code == 2
 
     output = capsys.readouterr().out
     assert "usage:" in output
@@ -126,7 +126,7 @@ def test_option_without_value_raises(capsys):
         with pytest.raises(SystemExit) as exc_info:
             func()  # pylint: disable=no-value-for-parameter
 
-    assert exc_info.value.code == 1
+    assert exc_info.value.code == 2
 
     output = capsys.readouterr().out
     assert "usage:" in output
@@ -149,7 +149,7 @@ def test_invalid_type_for_int_raises(capsys):
         with pytest.raises(SystemExit) as exc_info:
             func()  # pylint: disable=no-value-for-parameter
 
-    assert exc_info.value.code == 1
+    assert exc_info.value.code == 2
 
     output = capsys.readouterr().out
     assert "usage:" in output
@@ -169,7 +169,7 @@ def test_invalid_type_positional_raises(capsys):
         with pytest.raises(SystemExit) as exc_info:
             func()  # pylint: disable=no-value-for-parameter
 
-    assert exc_info.value.code == 1
+    assert exc_info.value.code == 2
 
     output = capsys.readouterr().out
     assert "usage:" in output
@@ -194,7 +194,7 @@ def test_dict_arg_without_equals_raises(capsys):
         with pytest.raises(SystemExit) as exc_info:
             func()  # pylint: disable=no-value-for-parameter
 
-    assert exc_info.value.code == 1
+    assert exc_info.value.code == 2
 
     output = capsys.readouterr().out
     assert "usage:" in output
@@ -221,7 +221,7 @@ def test_unknown_subcommand_raises(capsys):
         with pytest.raises(SystemExit) as exc_info:
             cmd()
 
-    assert exc_info.value.code == 1
+    assert exc_info.value.code == 2
 
     output = capsys.readouterr().out
     assert "usage:" in output
@@ -243,7 +243,7 @@ def test_subcommand_unknown_argument_raises(capsys):
         with pytest.raises(SystemExit) as exc_info:
             cmd()
 
-    assert exc_info.value.code == 1
+    assert exc_info.value.code == 2
 
     output = capsys.readouterr().out
     assert "usage:" in output
