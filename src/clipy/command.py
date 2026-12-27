@@ -3,7 +3,8 @@ from __future__ import annotations
 import copy
 import inspect
 import sys
-from typing import Callable, Dict, List, get_origin
+from types import SimpleNamespace
+from typing import Callable, Dict, List, get_origin, get_type_hints
 
 from .argument import Argument
 from .ast.error import ParseError
@@ -167,6 +168,19 @@ class Command:
         self.signature = inspect.signature(self.func)
         parameters = self.signature.parameters
 
+        # Resolve only CLI parameters. A return annotation can refer to the
+        # enclosing class while a subcommand is still being decorated.
+        postponed = {
+            name: param.annotation
+            for name, param in parameters.items()
+            if name not in ("self", "cls") and isinstance(param.annotation, str)
+        }
+        if postponed:
+            postponed = get_type_hints(
+                SimpleNamespace(__annotations__=postponed),
+                globalns=getattr(inspect.unwrap(self.func), "__globals__", {}),
+            )
+
         # Build the list of arguments
         for name, param in parameters.items():
             # TODO: better handling of 'self' and 'cls'
@@ -175,13 +189,11 @@ class Command:
 
             self._handle_reserved_keyword_error(name)
 
-            annotation = (
-                param.annotation if param.annotation is not inspect.Parameter.empty else None
-            )
+            annotation = postponed.get(name, param.annotation)
 
             argument = Argument(
                 name=name,
-                type=annotation,
+                type=None if annotation is inspect.Parameter.empty else annotation,
                 default=param.default,
                 help=args_help.get(name, "No description available."),
                 kind=param.kind,
@@ -223,21 +235,13 @@ class Command:
         has_own_args = command.func is not None and command.signature is not None
 
         if has_own_args:
-            parameters: Dict[str, inspect.Parameter] = command.signature.parameters
-
-            for name, param in parameters.items():
+            for name in command.signature.parameters:
                 if name in ("self", "cls"):
                     continue
 
-                # Get the type name from annotation
-                if param.annotation is not inspect.Parameter.empty:
-                    origin = get_origin(param.annotation) or param.annotation
-                    try:
-                        type_name = origin.__name__
-                    except AttributeError:
-                        type_name = str(param.annotation)
-                else:
-                    type_name = "str"  # default type
+                annotation = command.args[name].type or str
+                origin = get_origin(annotation) or annotation
+                type_name = getattr(origin, "__name__", str(annotation))
 
                 # All parameters are optional (wrapped in [])
                 usage_parts.append(f"[--{name} <{type_name}>]")
