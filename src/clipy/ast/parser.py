@@ -168,18 +168,11 @@ class Parser:
         while self.current_token is None or self.current_token.type != TokenType.END:
             token = self._get_next_token()
 
-            if token.type in [TokenType.LONG_OPT, TokenType.SHORT_OPT]:
-
-                # TODO: handle aliases (short options) and combined short options (e.g. -abc)
-                if token.type == TokenType.SHORT_OPT:
-                    raise ParseError("Short options (e.g. -o) are not yet supported", token)
-
+            if token.type == TokenType.LONG_OPT:
                 self._handle_option(token, command_node)
 
-            # TODO: handle aliases (short options) and combined short options (e.g. -abc)
-            elif token.type == TokenType.SHORT_OPT_COMBINED:
-                raise ParseError("Combined short options (e.g. -abc) are not yet supported", token)
-                # self._handle_combined_options(token, command_node)
+            elif token.type in (TokenType.SHORT_OPT, TokenType.SHORT_OPT_COMBINED):
+                self._handle_short_options(token, command_node)
 
             elif token.type == TokenType.DOUBLE_HYPHEN:
                 # Do nothing, all subsequent token will be positional,
@@ -406,21 +399,28 @@ class Parser:
             flag_node = ArgumentNode(argument, flag_value)
             command_node.add_child(flag_node)
 
-    def _handle_combined_options(self, token, command_node: CommandNode):
+    def _handle_short_options(self, token: Token, command_node: CommandNode) -> None:
+        """Parse a group of flags optionally ending in a value-taking option.
+
+        A one-letter parameter takes precedence over the built-in help alias.
+        Only the last flag may consume a separate boolean literal.
         """
-        Handle combined short options such as ``-abc``.
-
-        Not yet implemented.
-
-        Args:
-            token: The ``SHORT_OPT_COMBINED`` token.
-            command_node: The target :class:`.CommandNode`.
-
-        Raises:
-            NotImplementedError: Always, until this feature is implemented.
-        """
-        # TODO: implement handling of combined short options
-        raise NotImplementedError("Combined short options (e.g. -abc) are not yet supported")
+        arguments = command_node.cmd_instance.args
+        for index, letter in enumerate(token.value[1:], start=1):
+            name = "help" if letter == "h" and "h" not in arguments else letter
+            option = Token(TokenType.SHORT_OPT, "-" + name)
+            argument = arguments.get(name)
+            if index == len(token.value) - 1:
+                self._handle_option(option, command_node)
+                return
+            if argument is None:
+                raise UnknownArgumentError(option)
+            if argument.type is not bool:
+                # The rest of the token belongs to this option (e.g. -n42).
+                self.tokenizer.push_back(Token(TokenType.VALUE, token.value[index + 1 :]))
+                self._handle_option(option, command_node)
+                return
+            command_node.add_child(ArgumentNode(argument, True))
 
     def check_expected_args(self, command_node: CommandNode) -> None:
         """

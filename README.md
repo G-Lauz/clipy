@@ -93,7 +93,7 @@ The goal here isn't to replace them, but provide an alternative that emphasizes 
 
 ## Roadmap
 - [ ] Support configuration files as arguments (e.g. `json`, `yaml`, etc.).
-- [ ] Support short and combined short options (e.g. `-h` for `--help` and `-abc`).
+- [x] Support short and combined short options. One-letter parameters can be passed as `-a` or grouped as `-abc`. A value-taking option ends the group, so `-abn4` means `-a -b -n 4` when `a` and `b` are flags and `n` takes a value. Use `-h` for help unless the command defines an `h` parameter.
 - [ ] Support a wider range of argument types (e.g. `pathlib.Path`, `enum`, etc.).
 - See the issue tracker for more details and to contribute.
 
